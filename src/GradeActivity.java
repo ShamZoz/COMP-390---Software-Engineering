@@ -274,6 +274,8 @@ public class GradeActivity {
         button("Teacher Dashboard", this::teacherLogin),
         button("Student Dashboard", this::student),
         button("Help Guide", this::showHelpGuide),
+        button("Create Student Account", this::registerStudent),
+        button("Create Teacher Account (Approval Required)", this::registerTeacher),
         button("Exit", frame::dispose)
     );
 }
