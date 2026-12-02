@@ -291,7 +291,7 @@ public class GradeActivity {
 
     pageWithFooter("Teacher Dashboard", button("Log Out", this::teacherLogout),
             button("Add Class", this::addClass),
-            button("Add Student", this::addStudent),
+            //button("Add Student", this::addStudent),
             button("Enroll Student", this::enroll),
             button("Create Test", this::createTest),
             button("View Grades", this::viewGrades),
@@ -347,16 +347,68 @@ private void createTeacherAccountApproved() {
     } finally { Arrays.fill(password, '\0'); }
 }
 
+// This method registers a new student account while saving the student information to the database
 private void registerStudent() {
+
+    // Prompt user for name (If none entered, cancel)
     String name = ask("Choose your student username:");
-    if (name == null) { home(); return; }
+    if (name == null) { 
+        message("Unable to create student account: Nothing was entered for name!");
+        home(); 
+        return; 
+    }
+
+    // Prompt user for email (If none entered, cancel)
+    String email = ask("Student email:");
+    if (email == null) { 
+        message("Unable to create student account: Nothing was entered for email!");
+        home(); 
+        return; 
+    }
+
+    // If the name already exists, we can't add it
     if (students.contains(name) || teacherAccounts.containsKey(name)) {
         message("That username is already in use. Please choose another.");
         home(); return;
     }
+
+    // Create the password
     char[] password = StudentLogin.askNewPassword(frame, name);
     if (password != null) {
         try {
+
+            // Add to the database. Start by creating a query with ?, which serves as a way to insert data
+            String query = "INSERT INTO students (student_id, student_name, email) VALUES (NULL,?,?)";
+
+            // Establish a connection
+            try (Connection conn = db.getConnection();) {
+
+                // Create PreparedStatement. 
+                // A preparedStatement allows for the query to be modified while
+                // a regular statement lacks the .setString method
+                PreparedStatement myStmt = conn.prepareStatement(query);
+
+                // Set the parameters
+                myStmt.setString(1, name);
+                myStmt.setString(2, email);
+
+                // Execute update
+                // This was erroring for a long time, but it turns out executeQuery doesn't
+                // work for updates
+                myStmt.executeUpdate();
+
+                // Close the statement
+                myStmt.close();
+
+
+            // Catch the error
+            } catch (Exception e) {
+                e.printStackTrace();
+                JOptionPane.showMessageDialog(null, e.getMessage(), "Unable to update database", JOptionPane.ERROR_MESSAGE);
+            }
+
+
+            // Add the created student information
             students.add(name);
             studentAccounts.put(name, StudentAccount.create(password));
             saveData();
@@ -436,8 +488,8 @@ private boolean requireTeacher() {
 
     }
 
-
-// This method adds a student to the database
+// OLD METHOD (THE NEW ONE IS registerStudent()
+/* This method adds a student to the database
     private void addStudent() {
      if (!requireTeacher()) return;
 
@@ -502,6 +554,7 @@ private boolean requireTeacher() {
         //teacher();
     }
 
+    */
 //////////////////////////////
 
 // Also lets teachers activate older student names loaded from blackboard.dat.
@@ -615,6 +668,21 @@ private boolean requireTeacher() {
         }
         if (!test.questions.isEmpty()) {
             c.tests.add(test);
+
+            // Save assignment to database
+            String query = "INSERT INTO assignments (assignment_id, assignment_title) VALUES (NULL,?)";
+            // Establish a connection
+            try (Connection conn = db.getConnection();) {
+                PreparedStatement myStmt = conn.prepareStatement(query);
+                myStmt.setString(1,name);
+                myStmt.executeUpdate();
+                myStmt.close();
+            // Catch the error
+            } catch (Exception e) {
+                e.printStackTrace();
+                JOptionPane.showMessageDialog(null, e.getMessage(), "Unable to update database", JOptionPane.ERROR_MESSAGE);
+            }
+
             saveData();
             message("Test created with " + test.questions.size() + " questions!");
         } else message("No questions added; test was not saved.");
