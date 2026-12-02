@@ -468,6 +468,7 @@ private boolean requireTeacher() {
 
                 // Print Success
                 JOptionPane.showMessageDialog(frame, "Successfully updated data!");
+                
 
             // Catch the error
             } catch (Exception e) {
@@ -603,19 +604,23 @@ private boolean requireTeacher() {
             ResultSet myRst2 = myStmt2.executeQuery();
 
             // Add students/courses while there are still students/courses to add to the display
-            while (myRst.next() && myRst2.next()) {
-
+            while (myRst.next()){
                 // Add to student list each name IF IT ISN'T ALREADY THERE! Otherwise, continue
                 if (!students.contains(myRst.getString("student_name"))){
                     students.add(myRst.getString("student_name"));
                 }
+            }
+
+
+            while (myRst2.next()) {
+
 
                 // Get the name of the course, add it to the list
                 String courseName = myRst2.getString("course_title");
                 System.out.println(courseName);
 
                 // Check if the course list name is already there. If it isn't, add it
-                if (!courseString.contains(courseName)){
+                if (!courseString.contains(myRst2.getString("course_title"))){
                     Course c = new Course(courseName);
                     courses.add(c);
 
@@ -641,6 +646,7 @@ private boolean requireTeacher() {
                 message(name + " enrolled in " + c.name);
             }
         }
+
         teacher();
     }
 
