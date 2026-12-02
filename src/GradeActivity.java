@@ -997,6 +997,11 @@ private boolean requireTeacher() {
             students.clear();
             students.addAll(data.students);
 
+            courseString.clear();
+            if (data.courseString != null) {
+                courseString.addAll(data.courseString);
+            }
+
             grades.clear();
             grades.putAll(data.grades);
 

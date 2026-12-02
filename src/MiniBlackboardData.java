@@ -18,6 +18,7 @@ public class MiniBlackboardData implements Serializable {
                               Map<String, StudentAccount> teacherAccounts) {
         this.courses = new ArrayList<>(courses);
         this.students = new ArrayList<>(students);
+        this.courseString = new ArrayList<>(courseString);
         this.grades = new LinkedHashMap<>(grades);
         this.studentAccounts = new LinkedHashMap<>(studentAccounts);
         this.teacherAccounts = new LinkedHashMap<>(teacherAccounts);
