@@ -954,7 +954,7 @@ private boolean requireTeacher() {
     // Save all application data
     private void saveData() {
         MiniBlackboardData data =
-             new MiniBlackboardData(courses, students, grades, studentAccounts, teacherAccounts);
+             new MiniBlackboardData(courses, students, courseString, grades, studentAccounts, teacherAccounts);
 
         try (ObjectOutputStream out =
                 new ObjectOutputStream(
