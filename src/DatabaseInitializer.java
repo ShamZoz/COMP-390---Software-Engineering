@@ -34,17 +34,6 @@ public class DatabaseInitializer {
                 )
             """);
 
-            // Create an assignment-score table
-            //st.execute("""
-            //    CREATE TABLE IF NOT EXISTS assignmentScore (
-            //        score INTEGER NOT NULL,
-            //        PRIMARY KEY(student_id, course_id, assignment_id),
-            //        FOREIGN KEY(student_id) REFERENCES students(student_id),
-            //        FOREIGN KEY(course_id) REFERENCES courses(course_id),
-            //        FOREIGN KEY(assignment_id) REFERENCES assignments(assignment_id)
-            //    )
-            //""");
-
             // Fill example data into student table
             st.execute("""
                 INSERT OR IGNORE INTO students(student_id, student_name, email) VALUES
@@ -65,12 +54,6 @@ public class DatabaseInitializer {
                 ('1','Unit 3.14159265 Exam')
             """);
 
-            // Fill example data into assignmentScore table
-            //st.execute("""
-            //    INSERT OR IGNORE INTO assignmentScore(score, student_id, course_id, assignment_id) VALUES
-            //    (76, 1, 1, 'Test 1'),
-            //    (89, 2, 1, 'Test 1')
-            //""");
         }
     }
 }
