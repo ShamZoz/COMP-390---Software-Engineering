@@ -348,7 +348,7 @@ private void createTeacherAccountApproved() {
 }
 
 // This method registers a new student account while saving the student information to the database
-private void registerStudent() {
+protected void registerStudent() {
 
     // Prompt user for name (If none entered, cancel)
     String name = ask("Choose your student username:");

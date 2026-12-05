@@ -20,19 +20,21 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+        # Base tests from assignment instructions
       - name: Download JUnit Console Standalone
         run: |
           mkdir -p .junit
           curl -sSL -o .junit/junit-platform-console-standalone.jar \
             https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar
 
-      - name: Compile all Java files
+      - name: Compile with lib JARs
         run: |
           mkdir -p out
-          javac -d out -cp ".junit/*" $(find . -name "*.java")
+          javac -d out -cp "lib/*:.junit/*" $(find . -name "*.java")
 
-      - name: Execute JUnit tests
+      - name: Execute JUnit tests with lib JARs
         run: |
           java -jar .junit/junit-platform-console-standalone.jar execute \
-            --class-path out \
+            --class-path "out:lib/*" \
             --scan-class-path
+

@@ -29,7 +29,7 @@ public class DatabaseInitializer {
             // Create an assignment table
             st.execute("""
                 CREATE TABLE IF NOT EXISTS assignments (
-                    assignment_id TEXT PRIMARY KEY NOT NULL UNIQUE,
+                    assignment_id INTEGER PRIMARY KEY AUTOINCREMENT,
                     assignment_title TEXT NOT NULL UNIQUE
                 )
             """);
@@ -62,7 +62,7 @@ public class DatabaseInitializer {
             // Fill example data into assignment table
             st.execute("""
                 INSERT OR IGNORE INTO assignments(assignment_id, assignment_title) VALUES
-                ('Test 1','Unit 3.14159265 Exam')
+                ('1','Unit 3.14159265 Exam')
             """);
 
             // Fill example data into assignmentScore table
