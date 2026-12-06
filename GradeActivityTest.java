@@ -84,9 +84,11 @@ public class GradeActivityTest {
     public void databaseTest() {
 
         String result1 = readDatabase("students");
+        String result2 = readDatabase("courses");
 
         // Does the message equal yes? (Assert)
         assertEquals("yes", result1);
+        assertEquals("yes", result2);
     }
 
     // Database test method
@@ -107,7 +109,6 @@ public class GradeActivityTest {
 
         // If the database isn't here, the message becomes no
         } catch (Exception e) {
-            e.printStackTrace();
             message = "no";
         }
 
@@ -121,7 +122,6 @@ public class GradeActivityTest {
         
         // If there is an error, the message becomes no
         } catch (Exception e) {
-            e.printStackTrace();
             message = "no";
         }
 
