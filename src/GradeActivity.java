@@ -135,7 +135,7 @@ public class GradeActivity {
 
 // Page design
     // An optional footer button lets the teacher log out from the bottom center.
-    private void pageWithFooter(String heading, JButton footerButton, JButton... buttons) {
+    protected  void pageWithFooter(String heading, JButton footerButton, JButton... buttons) {
         // Rainbow palette: dark labels stay readable on the bright cards.
         Color[] rainbow = {
             new Color(255, 139, 157), // Red
