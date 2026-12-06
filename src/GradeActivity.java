@@ -308,7 +308,7 @@ private void teacherLogin() {
             null, choices, choices[0]);
     boolean verified = false;
     if (choice == 0) verified = TeacherLogin.verifyAccess(frame);
-    else if (choice == 1) verified = StudentLogin.verifyAccess(frame, teacherAccounts) != null;
+    else if (choice == 1) verified = StudentLogin.verifyAccess(frame, teacherAccounts, "Teacher Login") != null;
     if (verified) {
         currentStudent = null;
         teacherAuthenticated = true;
