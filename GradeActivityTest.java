@@ -1,6 +1,9 @@
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.Arrays;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import javax.swing.JOptionPane;
 
 public class GradeActivityTest {
 
@@ -74,5 +77,57 @@ public class GradeActivityTest {
 
         assertTrue(PasswordSecurity.verifyPassword("CorrectPass1!".toCharArray(), salt, storedHash));
         assertFalse(PasswordSecurity.verifyPassword("WrongPass1!".toCharArray(), salt, storedHash));
+    }
+
+    // Database test
+    @Test
+    public void databaseTest(){
+
+        String result1 = readDatabase("students");
+
+        // Does the message equal yes? (Assert)
+        assertEquals("yes", result1);
+    }
+
+    // Database test method
+    private String readDatabase(String table) {       // The table being tested if it's there (Arrange)
+
+        // Success or failure message
+        String message;
+
+        // The query is to read from a table to see if it exists
+        String query = "SELECT * FROM ?";
+
+        // Connect to database
+        Database db = new Database("jdbc:sqlite:blackboard.db");
+
+        try {
+        db = Database.production();
+        DatabaseInitializer.initialize(db);
+
+        // If the database isn't here, the message becomes no
+        } catch (Exception e) {
+            e.printStackTrace();
+            message = "no";
+        }
+
+        // If we can connect, the table will be read and the message becomes yes (Act)
+        try (Connection conn = db.getConnection();) {
+            PreparedStatement myStmt = conn.prepareStatement(query);
+            myStmt.setString(1, table);
+            myStmt.executeUpdate();
+            myStmt.close();
+            message = "yes";
+        
+        // If there is an error, the message becomes no
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, e.getMessage(), "Unable to open database", JOptionPane.ERROR_MESSAGE);
+            message = "no";
+        }
+
+
+        // Does the message equal yes? 
+        return message;
     }
 }
