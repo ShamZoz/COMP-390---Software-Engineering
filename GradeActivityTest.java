@@ -81,7 +81,7 @@ public class GradeActivityTest {
 
     // Database test
     @Test
-    public void databaseTest(){
+    public void databaseTest() {
 
         String result1 = readDatabase("students");
 
@@ -122,7 +122,6 @@ public class GradeActivityTest {
         // If there is an error, the message becomes no
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, e.getMessage(), "Unable to open database", JOptionPane.ERROR_MESSAGE);
             message = "no";
         }
 
