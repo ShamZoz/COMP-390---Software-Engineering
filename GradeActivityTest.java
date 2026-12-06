@@ -1,9 +1,8 @@
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
 import java.util.Arrays;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import javax.swing.JOptionPane;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class GradeActivityTest {
 
@@ -92,7 +91,7 @@ public class GradeActivityTest {
     }
 
     // Database test method
-    private String readDatabase(String table) {       // The table being tested if it's there (Arrange)
+    public String readDatabase(String table) {       // The table being tested if it's there (Arrange)
 
         // Success or failure message
         String message;
