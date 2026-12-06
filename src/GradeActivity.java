@@ -859,8 +859,54 @@ private boolean requireTeacher() {
                 button("View My Classes", () -> viewClasses(name)),
                 button("Take Test", () -> selectTest(name)),
                 button("My Grades", () -> myGrades(name)),
+                button("What's My Average?", () -> compareGradeAverage(name)),
                 button("Back", this::home));
     }
+
+    private void compareGradeAverage(String name) {
+    Course course = choose("Choose your class:", enrolledCourses(name));
+    if (course == null) return;
+
+    double total = 0.0;
+    Set<String> countedKeys = new HashSet<>();
+
+    for (Test test : course.tests) {
+        String key = name + " | " + course.name + " | " + test.name;
+        Double grade = grades.get(key);
+
+        if (grade != null && countedKeys.add(key)) {
+            total += grade;
+        }
+    }
+
+    String myAverage = countedKeys.isEmpty()
+            ? "No submitted grades yet"
+            : String.format("%.1f%%", total / countedKeys.size());
+
+    double classAverage = calculateClassAverage(course);
+    String classResult = classAverage < 0
+            ? "No grades yet"
+            : String.format("%.1f%%", classAverage);
+
+    ClassAveragePieChart chart = new ClassAveragePieChart();
+    chart.setAverage(classAverage);
+
+    JPanel labels = new JPanel(new GridLayout(0, 1, 0, 4));
+    labels.add(new JLabel("Your average: " + myAverage, SwingConstants.CENTER));
+    labels.add(new JLabel("Class average: " + classResult, SwingConstants.CENTER));
+
+    JPanel content = new JPanel(new BorderLayout(0, 10));
+    content.add(labels, BorderLayout.NORTH);
+    content.add(chart, BorderLayout.CENTER);
+
+    if (classAverage >= 0) {
+        content.add(new JLabel("Green = class average. Gray = rest out of 100%.",
+                SwingConstants.CENTER), BorderLayout.SOUTH);
+    }
+
+    JOptionPane.showMessageDialog(frame, content, course.name + " Grade Comparison",
+            JOptionPane.PLAIN_MESSAGE);
+}
     private List<Course> enrolledCourses(String name) {
         List<Course> result = new ArrayList<>();
         for (Course c : courses) if (c.enrolled.contains(name)) result.add(c);
