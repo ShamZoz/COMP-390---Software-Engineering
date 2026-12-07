@@ -91,7 +91,7 @@ public class GradeActivityTest {
     }
 
     // Database test method
-    public String readDatabase(String table) {       // The table being tested if it's there (Arrange)
+    private String readDatabase(String table) {       // The table being tested if it's there (Arrange)
 
         // Success or failure message
         String message;

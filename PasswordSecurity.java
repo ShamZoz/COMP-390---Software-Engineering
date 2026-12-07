@@ -1,9 +1,9 @@
 
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Arrays;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
-import java.security.SecureRandom;
-import java.security.MessageDigest;
-import java.util.Arrays;
 
 public class PasswordSecurity {
 
