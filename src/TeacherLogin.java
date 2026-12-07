@@ -53,29 +53,11 @@ public class TeacherLogin {
         JOptionPane.showMessageDialog(parent, "Error: " + e.getMessage());
     }
 
-    // Verify the teacher before allowing access
+   // Verify the teacher before allowing access
     public static boolean verifyAccess(JFrame parent) {
         char[] password = promptPassword(parent, "Teacher Login", "Password:");
-        
-        JPasswordField passwordField = new JPasswordField(15);
-
-        int result = JOptionPane.showConfirmDialog(
-            parent,
-            passwordField,
-            "Teacher Login",
-            JOptionPane.OK_CANCEL_OPTION,
-            JOptionPane.PLAIN_MESSAGE
-        );
-
-        if (result != JOptionPane.OK_OPTION) {
-            return false;
-        }
-        
-        
         if (password == null) return false;
         try {
-
-
             if (matches(password)) {
                 JOptionPane.showMessageDialog(parent, "Access Granted!");
                 return true;

@@ -15,6 +15,7 @@
     // https://central.sonatype.com/artifact/jakarta.activation/jakarta.activation-api
 
 // Libraries for sending an email ---> Despite their red underlines, they are functional
+/*
 import java.util.Properties;
 import jakarta.mail.*;
 import jakarta.mail.internet.InternetAddress;
@@ -111,3 +112,4 @@ public class email extends GradeActivity {
 
 
 }
+*/

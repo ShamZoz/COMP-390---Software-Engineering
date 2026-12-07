@@ -4,12 +4,16 @@ import javax.swing.*;
 
 public class StudentLogin {
     public static String verifyAccess(JFrame parent, Map<String, StudentAccount> accounts) {
+        return verifyAccess(parent, accounts, "Student Login");
+    }
+
+    public static String verifyAccess(JFrame parent, Map<String, StudentAccount> accounts, String title) {
         JTextField username = new JTextField(16);
         JPasswordField password = new JPasswordField(16);
         JPanel panel = new JPanel(new GridLayout(2, 2, 8, 8));
         panel.add(new JLabel("Username:")); panel.add(username);
         panel.add(new JLabel("Password:")); panel.add(password);
-        int result = JOptionPane.showConfirmDialog(parent, panel, "Student Login",
+        int result = JOptionPane.showConfirmDialog(parent, panel, title,
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (result != JOptionPane.OK_OPTION) return null;
         char[] entered = password.getPassword();
@@ -50,4 +54,3 @@ public class StudentLogin {
         }
     }
 }
-

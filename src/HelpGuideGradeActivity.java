@@ -1,5 +1,8 @@
 import java.awt.*;
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -10,7 +13,7 @@ import javax.swing.*;
 // Students search only their own classes and grades on their dashboard.
 public class HelpGuideGradeActivity extends GradeActivity {
 
-    private static final int MIN_STUDENT_PASSWORD = 6;
+    private static final int MIN_STUDENT_PASSWORD = 8;
     private static final String STUDENT_HEADING = "Student: ";
     private final StudentPasswords studentPasswords;
 
@@ -27,9 +30,9 @@ public class HelpGuideGradeActivity extends GradeActivity {
     }
 
     // ---- Search menu: shown only on the Teacher and Student dashboards ----
-    @Override 
-    public void page(String heading, JButton... buttons) {
-        super.page(heading, buttons);
+        @Override
+    protected void pageWithFooter(String heading, JButton footerButton, JButton... buttons) {
+        super.pageWithFooter(heading, footerButton, buttons);
         boolean teacher = heading.equals("Teacher Dashboard");
         boolean student = heading.startsWith(STUDENT_HEADING);
         if (teacher) searchScope = null;
@@ -185,7 +188,7 @@ public class HelpGuideGradeActivity extends GradeActivity {
 
         JDialog dialog = new JDialog(getFrame(), "Help Guide", true);
         dialog.setContentPane(tabs);
-        dialog.setSize(460, 320);
+        dialog.setSize(460, 380);
         dialog.setLocationRelativeTo(getFrame());
         dialog.setVisible(true);
     }
@@ -204,19 +207,51 @@ public class HelpGuideGradeActivity extends GradeActivity {
         return p;
     }
 
-    private JPanel studentHelp() {
+        private JPanel studentHelp() {
         JPanel p = new JPanel(new BorderLayout(10, 10));
         p.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
         p.add(new JLabel("<html>Students pick their name and then enter their password. "
                 + "Students without a password can log in until one is set.<br><br>"
                 + "On your dashboard, Search shows your classes, tests, and grades.<br><br>"
+                + "Forgot your username? Enter the email you registered with.<br><br>"
                 + "The teacher sets or resets a student's password here. "
                 + "Teacher login is required.</html>"),
                 BorderLayout.CENTER);
+
+        JPanel buttons = new JPanel(new GridLayout(2, 1, 0, 8));
+        JButton forgot = new JButton("Forgot Username");
+        forgot.addActionListener(e -> forgotUsername());
         JButton reset = new JButton("Reset Student Password");
         reset.addActionListener(e -> resetStudentPassword());
-        p.add(reset, BorderLayout.SOUTH);
+        buttons.add(forgot);
+        buttons.add(reset);
+        p.add(buttons, BorderLayout.SOUTH);
         return p;
+    }
+
+    // Looks up the student's username from the email they registered with
+    protected void forgotUsername() {
+        String email = ask("Enter the email you registered with:");
+        if (email == null) return;
+        String name = findUsernameByEmail(email);
+        JOptionPane.showMessageDialog(getFrame(),
+                name == null ? "No student account uses that email."
+                             : "Your username is: " + name);
+    }
+
+    private String findUsernameByEmail(String email) {
+        String sql = "SELECT student_name FROM students WHERE LOWER(email) = LOWER(?)";
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, email.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString("student_name") : null;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(getFrame(), "Could not search accounts: " + e.getMessage());
+            return null;
+        }
     }
 
     // Teacher picks a student and sets a new password for them

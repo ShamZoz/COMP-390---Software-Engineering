@@ -1,3 +1,4 @@
+/* 
 import javax.swing.*;
 import java.awt.*;
 
@@ -135,3 +136,4 @@ public class student extends JFrame {
         SwingUtilities.invokeLater(() -> new student());
     }
 }
+    */

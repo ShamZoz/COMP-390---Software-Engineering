@@ -1,8 +1,8 @@
-import javax.swing.*;
+/*
 import java.awt.*;
 import java.util.*;
 import java.util.List;
-import java.io.*;
+import javax.swing.*;
 
 // Main class for the grade activity
 public class GradeActivityStyle {
@@ -37,7 +37,7 @@ public class GradeActivityStyle {
         }
     }
 // Methods for GradeActivity such as setting score, getting score, and determining letter grade
-    public GradeActivity() { score = 0.0; }
+    public GradeActivityStyle() { score = 0.0; }
     public void setScore(double s) { score = s; }
     public double getScore() { return score; }
     public char getGrade() {
@@ -226,10 +226,10 @@ private boolean teacherAuthenticated = false;
 
 // Verify the teacher before allowing access
 private void teacherLogin() {
-    if (TeacherLogin.verifyAccess(frame)) {
-        teacherAuthenticated = true;
-        teacher();
-    }
+    //if (TeacherLogin.verifyAccess(frame)) {
+    //    teacherAuthenticated = true;
+    //    teacher();
+    //}
 }
 
 // Log out of the teacher dashboard
@@ -250,7 +250,7 @@ private boolean requireTeacher() {
         String name = ask("Class name (e.g. COMP 101):");
         if (name != null) {
             courses.add(new Course(name));
-            saveData();
+            //saveData();
             message("Class created!");
         }
         teacher();
@@ -391,7 +391,7 @@ private boolean requireTeacher() {
             for (JRadioButton b : correctButtons) if (b.isSelected()) correct++;
             setScore(100.0 * correct / test.questions.size());
             grades.put(key, getScore());
-            saveData();
+            //saveData();
             message("Exam submitted!\nCorrect: " + correct + "/" + test.questions.size()
                     + "\nScore: " + String.format("%.1f", getScore()) + "%\nGrade: " + getGrade());
             break;
@@ -435,6 +435,8 @@ private boolean requireTeacher() {
 
     // Save all application data
     private void saveData() {
+    }
+    /*
         MiniBlackboardData data =
              new MiniBlackboardData(courses, students, grades);
 
@@ -450,10 +452,11 @@ private boolean requireTeacher() {
                 frame, "Error saving data: " + e.getMessage()
             );
         }
-    }
+    }*/
 
     // Load previously saved data
-    private void loadData() {
+    //private void loadData() {
+        /* 
         File file = new File(DATA_FILE);
 
         if (!file.exists()) {
@@ -464,17 +467,17 @@ private boolean requireTeacher() {
                 new ObjectInputStream(
                     new FileInputStream(file))) {
 
-            MiniBlackboardData data =
-                (MiniBlackboardData) in.readObject();
+            //MiniBlackboardData data =
+            //    (MiniBlackboardData) in.readObject();
 
-            courses.clear();
-            courses.addAll(data.courses);
+            //courses.clear();
+            //courses.addAll(data.courses);
 
-            students.clear();
-            students.addAll(data.students);
+            //students.clear();
+            //students.addAll(data.students);
 
-            grades.clear();
-            grades.putAll(data.grades);
+            //grades.clear();
+            //grades.putAll(data.grades);
 
             System.out.println("Data loaded successfully.");
 
@@ -483,7 +486,8 @@ private boolean requireTeacher() {
                 frame, "Error loading data: " + e.getMessage()
             );
         }
-    }
+            */
+    //}
     
-}
+//}
 

@@ -135,7 +135,7 @@ public class GradeActivity {
 
 // Page design
     // An optional footer button lets the teacher log out from the bottom center.
-    private void pageWithFooter(String heading, JButton footerButton, JButton... buttons) {
+    protected  void pageWithFooter(String heading, JButton footerButton, JButton... buttons) {
         // Rainbow palette: dark labels stay readable on the bright cards.
         Color[] rainbow = {
             new Color(255, 139, 157), // Red
@@ -274,6 +274,8 @@ public class GradeActivity {
         button("Teacher Dashboard", this::teacherLogin),
         button("Student Dashboard", this::student),
         button("Help Guide", this::showHelpGuide),
+        button("Create Student Account", this::registerStudent),
+        button("Create Teacher Account (Approval Required)", this::registerTeacher),
         button("Exit", frame::dispose)
     );
 }
@@ -289,12 +291,11 @@ public class GradeActivity {
 
     pageWithFooter("Teacher Dashboard", button("Log Out", this::teacherLogout),
             button("Add Class", this::addClass),
-            button("Add Student", this::addStudent),
+            //button("Add Student", this::addStudent),
             button("Enroll Student", this::enroll),
             button("Create Test", this::createTest),
             button("View Grades", this::viewGrades),
-            button("Logout", this::teacherLogout));
-            button("View Class Average", this::viewClassAverage);
+            button("View Class Average", this::viewClassAverage));
     }
 
 private boolean teacherAuthenticated = false;
@@ -307,7 +308,7 @@ private void teacherLogin() {
             null, choices, choices[0]);
     boolean verified = false;
     if (choice == 0) verified = TeacherLogin.verifyAccess(frame);
-    else if (choice == 1) verified = StudentLogin.verifyAccess(frame, teacherAccounts) != null;
+    else if (choice == 1) verified = StudentLogin.verifyAccess(frame, teacherAccounts, "Teacher Login") != null;
     if (verified) {
         currentStudent = null;
         teacherAuthenticated = true;
@@ -346,16 +347,68 @@ private void createTeacherAccountApproved() {
     } finally { Arrays.fill(password, '\0'); }
 }
 
-private void registerStudent() {
+// This method registers a new student account while saving the student information to the database
+protected void registerStudent() {
+
+    // Prompt user for name (If none entered, cancel)
     String name = ask("Choose your student username:");
-    if (name == null) { home(); return; }
+    if (name == null) { 
+        message("Unable to create student account: Nothing was entered for name!");
+        home(); 
+        return; 
+    }
+
+    // Prompt user for email (If none entered, cancel)
+    String email = ask("Student email:");
+    if (email == null) { 
+        message("Unable to create student account: Nothing was entered for email!");
+        home(); 
+        return; 
+    }
+
+    // If the name already exists, we can't add it
     if (students.contains(name) || teacherAccounts.containsKey(name)) {
         message("That username is already in use. Please choose another.");
         home(); return;
     }
+
+    // Create the password
     char[] password = StudentLogin.askNewPassword(frame, name);
     if (password != null) {
         try {
+
+            // Add to the database. Start by creating a query with ?, which serves as a way to insert data
+            String query = "INSERT INTO students (student_id, student_name, email) VALUES (NULL,?,?)";
+
+            // Establish a connection
+            try (Connection conn = db.getConnection();) {
+
+                // Create PreparedStatement. 
+                // A preparedStatement allows for the query to be modified while
+                // a regular statement lacks the .setString method
+                PreparedStatement myStmt = conn.prepareStatement(query);
+
+                // Set the parameters
+                myStmt.setString(1, name);
+                myStmt.setString(2, email);
+
+                // Execute update
+                // This was erroring for a long time, but it turns out executeQuery doesn't
+                // work for updates
+                myStmt.executeUpdate();
+
+                // Close the statement
+                myStmt.close();
+
+
+            // Catch the error
+            } catch (Exception e) {
+                e.printStackTrace();
+                JOptionPane.showMessageDialog(null, e.getMessage(), "Unable to update database", JOptionPane.ERROR_MESSAGE);
+            }
+
+
+            // Add the created student information
             students.add(name);
             studentAccounts.put(name, StudentAccount.create(password));
             saveData();
@@ -415,6 +468,7 @@ private boolean requireTeacher() {
 
                 // Print Success
                 JOptionPane.showMessageDialog(frame, "Successfully updated data!");
+                
 
             // Catch the error
             } catch (Exception e) {
@@ -435,8 +489,8 @@ private boolean requireTeacher() {
 
     }
 
-
-// This method adds a student to the database
+// OLD METHOD (THE NEW ONE IS registerStudent()
+/* This method adds a student to the database
     private void addStudent() {
      if (!requireTeacher()) return;
 
@@ -501,6 +555,7 @@ private boolean requireTeacher() {
         //teacher();
     }
 
+    */
 //////////////////////////////
 
 // Also lets teachers activate older student names loaded from blackboard.dat.
@@ -549,19 +604,23 @@ private boolean requireTeacher() {
             ResultSet myRst2 = myStmt2.executeQuery();
 
             // Add students/courses while there are still students/courses to add to the display
-            while (myRst.next() && myRst2.next()) {
-
+            while (myRst.next()){
                 // Add to student list each name IF IT ISN'T ALREADY THERE! Otherwise, continue
                 if (!students.contains(myRst.getString("student_name"))){
                     students.add(myRst.getString("student_name"));
                 }
+            }
+
+
+            while (myRst2.next()) {
+
 
                 // Get the name of the course, add it to the list
                 String courseName = myRst2.getString("course_title");
                 System.out.println(courseName);
 
                 // Check if the course list name is already there. If it isn't, add it
-                if (!courseString.contains(courseName)){
+                if (!courseString.contains(myRst2.getString("course_title"))){
                     Course c = new Course(courseName);
                     courses.add(c);
 
@@ -587,6 +646,7 @@ private boolean requireTeacher() {
                 message(name + " enrolled in " + c.name);
             }
         }
+
         teacher();
     }
 
@@ -614,6 +674,21 @@ private boolean requireTeacher() {
         }
         if (!test.questions.isEmpty()) {
             c.tests.add(test);
+
+            // Save assignment to database
+            String query = "INSERT INTO assignments (assignment_id, assignment_title) VALUES (NULL,?)";
+            // Establish a connection
+            try (Connection conn = db.getConnection();) {
+                PreparedStatement myStmt = conn.prepareStatement(query);
+                myStmt.setString(1,name);
+                myStmt.executeUpdate();
+                myStmt.close();
+            // Catch the error
+            } catch (Exception e) {
+                e.printStackTrace();
+                JOptionPane.showMessageDialog(null, e.getMessage(), "Unable to update database", JOptionPane.ERROR_MESSAGE);
+            }
+
             saveData();
             message("Test created with " + test.questions.size() + " questions!");
         } else message("No questions added; test was not saved.");
@@ -784,8 +859,54 @@ private boolean requireTeacher() {
                 button("View My Classes", () -> viewClasses(name)),
                 button("Take Test", () -> selectTest(name)),
                 button("My Grades", () -> myGrades(name)),
+                button("What's My Average?", () -> compareGradeAverage(name)),
                 button("Back", this::home));
     }
+
+    private void compareGradeAverage(String name) {
+    Course course = choose("Choose your class:", enrolledCourses(name));
+    if (course == null) return;
+
+    double total = 0.0;
+    Set<String> countedKeys = new HashSet<>();
+
+    for (Test test : course.tests) {
+        String key = name + " | " + course.name + " | " + test.name;
+        Double grade = grades.get(key);
+
+        if (grade != null && countedKeys.add(key)) {
+            total += grade;
+        }
+    }
+
+    String myAverage = countedKeys.isEmpty()
+            ? "No submitted grades yet"
+            : String.format("%.1f%%", total / countedKeys.size());
+
+    double classAverage = calculateClassAverage(course);
+    String classResult = classAverage < 0
+            ? "No grades yet"
+            : String.format("%.1f%%", classAverage);
+
+    ClassAveragePieChart chart = new ClassAveragePieChart();
+    chart.setAverage(classAverage);
+
+    JPanel labels = new JPanel(new GridLayout(0, 1, 0, 4));
+    labels.add(new JLabel("Your average: " + myAverage, SwingConstants.CENTER));
+    labels.add(new JLabel("Class average: " + classResult, SwingConstants.CENTER));
+
+    JPanel content = new JPanel(new BorderLayout(0, 10));
+    content.add(labels, BorderLayout.NORTH);
+    content.add(chart, BorderLayout.CENTER);
+
+    if (classAverage >= 0) {
+        content.add(new JLabel("Green = class average. Gray = rest out of 100%.",
+                SwingConstants.CENTER), BorderLayout.SOUTH);
+    }
+
+    JOptionPane.showMessageDialog(frame, content, course.name + " Grade Comparison",
+            JOptionPane.PLAIN_MESSAGE);
+}
     private List<Course> enrolledCourses(String name) {
         List<Course> result = new ArrayList<>();
         for (Course c : courses) if (c.enrolled.contains(name)) result.add(c);
@@ -885,7 +1006,7 @@ private boolean requireTeacher() {
     // Save all application data
     private void saveData() {
         MiniBlackboardData data =
-             new MiniBlackboardData(courses, students, grades, studentAccounts, teacherAccounts);
+             new MiniBlackboardData(courses, students, courseString, grades, studentAccounts, teacherAccounts);
 
         try (ObjectOutputStream out =
                 new ObjectOutputStream(
@@ -921,6 +1042,11 @@ private boolean requireTeacher() {
 
             students.clear();
             students.addAll(data.students);
+
+            courseString.clear();
+            if (data.courseString != null) {
+                courseString.addAll(data.courseString);
+            }
 
             grades.clear();
             grades.putAll(data.grades);
